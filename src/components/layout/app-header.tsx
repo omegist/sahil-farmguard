@@ -33,6 +33,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FarmGuardLogo } from '../icons';
 import { useRouter } from 'next/navigation';
+import { userData } from '@/lib/data';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
@@ -147,7 +148,14 @@ export function AppHeader() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            <div className="flex flex-col space-y-1">
+              <p className="text-sm font-medium leading-none">{userData.name}</p>
+              <p className="text-xs leading-none text-muted-foreground">
+                {userData.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
           <DropdownMenuItem>Support</DropdownMenuItem>
