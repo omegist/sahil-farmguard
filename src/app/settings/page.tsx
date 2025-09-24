@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -13,7 +13,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { userData } from '@/lib/data';
+import { userData as initialUserData } from '@/lib/data';
+import type { User, Farm } from '@/lib/types';
 import {
   Select,
   SelectContent,
@@ -27,7 +28,11 @@ import { format } from 'date-fns';
 
 export default function SettingsPage() {
     const { toast } = useToast();
+    const [userData, setUserData] = useState<User>(initialUserData);
     const [isAddFarmDialogOpen, setIsAddFarmDialogOpen] = useState(false);
+    const farmNameRef = useRef<HTMLInputElement>(null);
+    const [farmType, setFarmType] = useState<Farm['farmType'] | ''>('');
+    const [selectedFarmId, setSelectedFarmId] = useState(userData.farms[0]?.id || '');
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -38,13 +43,35 @@ export default function SettingsPage() {
     }
 
     const handleAddFarm = () => {
-        // In a real app, you would handle form submission here
+        const newFarmName = farmNameRef.current?.value;
+        if (!newFarmName || !farmType) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing Information',
+                description: 'Please provide a farm name and select a farm type.',
+            });
+            return;
+        }
+
+        const newFarm: Farm = {
+            id: `FARM-${Math.random().toString(36).substr(2, 5).toUpperCase()}`,
+            name: newFarmName,
+            farmType: farmType as Farm['farmType'],
+        };
+        
+        const updatedFarms = [...userData.farms, newFarm];
+        setUserData(prev => ({ ...prev, farms: updatedFarms }));
+        setSelectedFarmId(newFarm.id);
+        
         setIsAddFarmDialogOpen(false);
+        setFarmType('');
+
         toast({
             title: 'Farm Added',
             description: 'The new farm has been added to your profile.',
         });
     }
+
   return (
     <>
     <form onSubmit={handleSubmit} className="grid gap-6">
@@ -78,7 +105,7 @@ export default function SettingsPage() {
             </div>
           <div className="grid gap-2">
               <Label htmlFor="farm-select">Your Farms</Label>
-               <Select defaultValue={userData.farms[0]?.id}>
+               <Select value={selectedFarmId} onValueChange={setSelectedFarmId}>
                 <SelectTrigger id="farm-select">
                   <SelectValue placeholder="Select a farm" />
                 </SelectTrigger>
@@ -113,13 +140,13 @@ export default function SettingsPage() {
                         <Label htmlFor="farm-name" className="text-right">
                             Farm Name
                         </Label>
-                        <Input id="farm-name" placeholder="e.g., Sunny Meadows" className="col-span-3" />
+                        <Input id="farm-name" placeholder="e.g., Sunny Meadows" className="col-span-3" ref={farmNameRef} />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="farm-type" className="text-right">
                             Farm Type
                         </Label>
-                         <Select>
+                         <Select onValueChange={(value) => setFarmType(value as Farm['farmType'])}>
                             <SelectTrigger className="col-span-3">
                                 <SelectValue placeholder="Select farm type" />
                             </SelectTrigger>
@@ -181,7 +208,7 @@ export default function SettingsPage() {
             <Checkbox id="push-notifications" defaultChecked={userData.notifications.push} />
             <label
               htmlFor="push-notifications"
-              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+              className="text-sm font-medium leading-none"
             >
               Push Notifications
             </label>

@@ -265,9 +265,9 @@ export default function LivestockPage() {
           </Sheet>
         </div>
       </div>
-        <TabsContent value={activeTab}>
-            {renderTableContent(filteredLivestock)}
-        </TabsContent>
+      <TabsContent value={activeTab}>
+        {renderTableContent(filteredLivestock)}
+      </TabsContent>
     </Tabs>
   );
 }
