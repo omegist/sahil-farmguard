@@ -1,4 +1,4 @@
-import type { Livestock, AmuLog, SmartAlert } from './types';
+import type { Livestock, AmuLog, SmartAlert, User } from './types';
 import imageData from './placeholder-images.json';
 
 export const livestockData: Livestock[] = [
@@ -110,4 +110,18 @@ export const smartAlertsData: SmartAlert[] = [
         date: '2024-07-15T10:05:00Z',
         severity: 'warning'
     }
-]
+];
+
+export const userData: User = {
+    id: 'user-1',
+    name: 'Ravi Kumar',
+    email: 'ravi.kumar@example.com',
+    farmId: 'FARM-001',
+    farmName: 'Kumar Dairy Farm',
+    notifications: {
+        email: true,
+        push: false,
+        mrlAlerts: true,
+        amuSummaries: true,
+    }
+};

@@ -25,3 +25,17 @@ export type SmartAlert = {
   date: string;
   severity: 'warning' | 'critical';
 };
+
+export type User = {
+    id: string;
+    name: string;
+    email: string;
+    farmId: string;
+    farmName: string;
+    notifications: {
+        email: boolean;
+        push: boolean;
+        mrlAlerts: boolean;
+        amuSummaries: boolean;
+    }
+}

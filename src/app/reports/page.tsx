@@ -101,6 +101,15 @@ export default function ReportsPage() {
       setIsGenerating(false);
     }
   };
+  
+  const handleDownloadPdf = () => {
+    if (reportResult) {
+      const link = document.createElement("a");
+      link.href = "data:application/pdf;base64," + reportResult.report;
+      link.download = `compliance-report-${form.getValues('farmId')}-${format(new Date(), 'yyyy-MM-dd')}.pdf`;
+      link.click();
+    }
+  };
 
   return (
     <div className="grid gap-8">
@@ -220,9 +229,9 @@ export default function ReportsPage() {
                 </Alert>
             </CardContent>
             <CardFooter>
-                 <Button disabled>
+                 <Button onClick={handleDownloadPdf}>
                     <FileDown className="mr-2 h-4 w-4" />
-                    Download PDF (coming soon)
+                    Download PDF
                 </Button>
             </CardFooter>
         </Card>

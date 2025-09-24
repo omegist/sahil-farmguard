@@ -27,25 +27,37 @@ import {
   FileText,
   Search,
   PanelLeft,
+  Settings,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FarmGuardLogo } from '../icons';
+import { useRouter } from 'next/navigation';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/livestock', icon: ClipboardList, label: 'Livestock' },
   { href: '/log-usage', icon: Syringe, label: 'Log Usage' },
   { href: '/reports', icon: FileText, label: 'Reports' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
 export function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const currentPage =
     navItems.find((item) => item.href === pathname)?.label || 'Dashboard';
+    
+  const handleLogout = () => {
+    // In a real app, you'd clear session/token here
+    router.push('/login');
+  };
 
   const getBreadcrumb = () => {
     const segments = pathname.split('/').filter(Boolean);
+    const isAuthPage = pathname === '/login' || pathname === '/signup';
+    if (isAuthPage) return null;
+    
     return (
       <Breadcrumb className="hidden md:flex">
         <BreadcrumbList>
@@ -64,6 +76,21 @@ export function AppHeader() {
       </Breadcrumb>
     );
   };
+  
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+  if (isAuthPage) {
+    return (
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+            <Link
+                href="#"
+                className="flex items-center gap-2 font-semibold"
+            >
+                <FarmGuardLogo className="h-6 w-6" />
+                <span>FarmGuard AI</span>
+            </Link>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
@@ -122,10 +149,10 @@ export function AppHeader() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
           <DropdownMenuItem>Support</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Logout</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

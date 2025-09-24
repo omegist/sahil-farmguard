@@ -11,6 +11,10 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { jsPDF } from 'jspdf';
+import "jspdf-autotable";
+import { amuLogsData } from '@/lib/data';
+import { format, parseISO } from 'date-fns';
 
 const ComplianceReportInputSchema = z.object({
   farmId: z.string().describe('The ID of the farm to generate the report for.'),
@@ -32,8 +36,8 @@ export async function generateComplianceReport(input: ComplianceReportInput): Pr
 const complianceReportPrompt = ai.definePrompt({
   name: 'complianceReportPrompt',
   input: {schema: ComplianceReportInputSchema},
-  output: {schema: ComplianceReportOutputSchema},
-  prompt: `You are an AI assistant specialized in generating compliance reports for farms, specifically focusing on antimicrobial usage (AMU) and maximum residue limits (MRL).  Given the farm ID, start date, and end date, your task is to generate a comprehensive PDF report (represented as a base64 encoded string for now).  Also, create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected. The PDF report generation is not implemented yet, so return a placeholder base64 string. Focus on providing a detailed and insightful summary based on the provided data.
+  output: {schema: z.object({ summary: ComplianceReportOutputSchema.shape.summary })},
+  prompt: `You are an AI assistant specialized in generating compliance reports for farms, specifically focusing on antimicrobial usage (AMU) and maximum residue limits (MRL).  Given the farm ID, start date, and end date, your task is to create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected.
 
 Farm ID: {{{farmId}}}
 Date Range Start: {{{dateRangeStart}}}
@@ -50,13 +54,51 @@ const complianceReportFlow = ai.defineFlow(
     outputSchema: ComplianceReportOutputSchema,
   },
   async input => {
-    // In a real implementation, here you would generate the PDF report.
-    // For now, we return a placeholder.
-    const placeholderPdf = 'PLACEHOLDER_BASE64_PDF_CONTENT';
-
+    
     const {output} = await complianceReportPrompt(input);
+    
+    // PDF Generation
+    const doc = new jsPDF();
+
+    doc.setFontSize(18);
+    doc.text('Compliance Report', 14, 22);
+    doc.setFontSize(11);
+    doc.text(`Farm ID: ${input.farmId}`, 14, 30);
+    doc.text(`Date Range: ${input.dateRangeStart} to ${input.dateRangeEnd}`, 14, 36);
+
+    doc.setFontSize(14);
+    doc.text('AI Summary', 14, 50);
+    const splitSummary = doc.splitTextToSize(output!.summary, 180);
+    doc.setFontSize(11);
+    doc.text(splitSummary, 14, 56);
+    
+    const tableStartY = doc.previousAutoTable.finalY + 10 || 80;
+    
+    doc.setFontSize(14);
+    doc.text('AMU Log Data', 14, tableStartY);
+
+    const reportLogs = amuLogsData.filter(log => {
+        const logDate = new Date(log.date);
+        return logDate >= new Date(input.dateRangeStart) && logDate <= new Date(input.dateRangeEnd);
+    });
+
+    (doc as any).autoTable({
+        startY: tableStartY + 6,
+        head: [['Date', 'Animal ID', 'Drug', 'Dosage (ml)', 'Vet', 'Purpose']],
+        body: reportLogs.map(log => [
+            format(parseISO(log.date), 'yyyy-MM-dd'),
+            log.animalId,
+            log.drugName,
+            log.dosage,
+            log.vetName,
+            log.purpose
+        ]),
+    });
+
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    
     return {
-      report: placeholderPdf,
+      report: pdfBase64,
       summary: output!.summary,
     };
   }

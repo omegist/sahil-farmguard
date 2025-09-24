@@ -13,6 +13,7 @@ import {
   Syringe,
   FileText,
   Settings,
+  LogIn,
 } from 'lucide-react';
 import { FarmGuardLogo } from '../icons';
 import { usePathname } from 'next/navigation';
@@ -27,6 +28,11 @@ const navItems = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+
+  if (isAuthPage) {
+    return null;
+  }
 
   return (
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
@@ -46,7 +52,7 @@ export function AppSidebar() {
                   href={item.href}
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
-                    { 'bg-accent text-accent-foreground': pathname === item.href }
+                    { 'bg-accent text-accent-foreground': pathname.startsWith(item.href) && (item.href !== '/' || pathname === '/') }
                   )}
                 >
                   <item.icon className="h-5 w-5" />
@@ -61,8 +67,10 @@ export function AppSidebar() {
           <Tooltip>
             <TooltipTrigger asChild>
               <Link
-                href="#"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8"
+                href="/settings"
+                className={cn('flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
+                  { 'bg-accent text-accent-foreground': pathname.startsWith('/settings') }
+                )}
               >
                 <Settings className="h-5 w-5" />
                 <span className="sr-only">Settings</span>
