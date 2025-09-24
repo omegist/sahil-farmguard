@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -20,9 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { PlusCircle } from 'lucide-react';
+import { format } from 'date-fns';
 
 export default function SettingsPage() {
     const { toast } = useToast();
+    const [isAddFarmDialogOpen, setIsAddFarmDialogOpen] = useState(false);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -31,7 +36,17 @@ export default function SettingsPage() {
             description: 'Your profile and notification settings have been updated.',
         });
     }
+
+    const handleAddFarm = () => {
+        // In a real app, you would handle form submission here
+        setIsAddFarmDialogOpen(false);
+        toast({
+            title: 'Farm Added',
+            description: 'The new farm has been added to your profile.',
+        });
+    }
   return (
+    <>
     <form onSubmit={handleSubmit} className="grid gap-6">
       <Card>
         <CardHeader>
@@ -40,7 +55,7 @@ export default function SettingsPage() {
             Manage your personal and farm information.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid gap-6">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="name">Full Name</Label>
@@ -51,6 +66,16 @@ export default function SettingsPage() {
               <Input id="email" type="email" defaultValue={userData.email} />
             </div>
           </div>
+            <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                    <Label>Role</Label>
+                    <Input value={userData.role} disabled />
+                </div>
+                <div className="grid gap-2">
+                    <Label>Joining Date</Label>
+                    <Input value={format(new Date(userData.joiningDate), 'PPP')} disabled />
+                </div>
+            </div>
           <div className="grid gap-2">
               <Label htmlFor="farm-select">Your Farms</Label>
                <Select defaultValue={userData.farms[0]?.id}>
@@ -60,15 +85,59 @@ export default function SettingsPage() {
                 <SelectContent>
                   {userData.farms.map((farm) => (
                     <SelectItem key={farm.id} value={farm.id}>
-                      {farm.name}
+                      {farm.name} ({farm.farmType})
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
           </div>
         </CardContent>
-        <CardFooter className="border-t px-6 py-4">
+        <CardFooter className="border-t px-6 py-4 flex justify-between items-center">
           <Button type="submit">Save Profile</Button>
+          <Dialog open={isAddFarmDialogOpen} onOpenChange={setIsAddFarmDialogOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add New Farm
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Add a New Farm</DialogTitle>
+                    <DialogDescription>
+                        Enter the details for your new farm.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="farm-name" className="text-right">
+                            Farm Name
+                        </Label>
+                        <Input id="farm-name" placeholder="e.g., Sunny Meadows" className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="farm-type" className="text-right">
+                            Farm Type
+                        </Label>
+                         <Select>
+                            <SelectTrigger className="col-span-3">
+                                <SelectValue placeholder="Select farm type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Dairy">Dairy</SelectItem>
+                                <SelectItem value="Poultry">Poultry</SelectItem>
+                                <SelectItem value="Organic">Organic</SelectItem>
+                                <SelectItem value="Mixed">Mixed</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsAddFarmDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={handleAddFarm}>Add Farm</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
         </CardFooter>
       </Card>
       <Card>
@@ -123,5 +192,6 @@ export default function SettingsPage() {
         </CardFooter>
       </Card>
     </form>
+    </>
   );
 }

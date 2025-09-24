@@ -116,9 +116,11 @@ export const userData: User = {
     id: 'user-1',
     name: 'Ravi Kumar',
     email: 'ravi.kumar@example.com',
+    role: 'Farmer',
+    joiningDate: '2023-01-15T09:30:00Z',
     farms: [
-        { id: 'FARM-001', name: 'Kumar Dairy Farm' },
-        { id: 'FARM-002', name: 'Green Valley Organics' }
+        { id: 'FARM-001', name: 'Kumar Dairy Farm', farmType: 'Dairy' },
+        { id: 'FARM-002', name: 'Green Valley Organics', farmType: 'Organic' }
     ],
     notifications: {
         email: true,

@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -54,6 +55,19 @@ export default function SignupPage() {
               <div className="grid gap-2">
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" type="password" />
+              </div>
+               <div className="grid gap-2">
+                <Label>What is your role?</Label>
+                <RadioGroup defaultValue="farmer" className="flex gap-4">
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="farmer" id="farmer" />
+                    <Label htmlFor="farmer">Farmer</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="veterinarian" id="veterinarian" />
+                    <Label htmlFor="veterinarian">Veterinarian</Label>
+                  </div>
+                </RadioGroup>
               </div>
               <Button type="submit" className="w-full">
                 Create an account
