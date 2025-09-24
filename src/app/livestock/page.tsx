@@ -52,10 +52,25 @@ import {
 } from '@/components/ui/select';
 import { livestockData } from '@/lib/data';
 import type { Livestock } from '@/lib/types';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+type HealthStatus = 'All' | 'Healthy' | 'Sick' | 'Monitoring';
 
 export default function LivestockPage() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<HealthStatus>('All');
+  const [filteredLivestock, setFilteredLivestock] = useState<Livestock[]>(livestockData);
+
+  useEffect(() => {
+    if (activeTab === 'All') {
+      setFilteredLivestock(livestockData);
+    } else {
+      const filtered = livestockData.filter(
+        (animal) => animal.healthStatus === activeTab
+      );
+      setFilteredLivestock(filtered);
+    }
+  }, [activeTab]);
   
   const getBadgeVariant = (status: Livestock['healthStatus']) => {
     switch (status) {
@@ -70,14 +85,98 @@ export default function LivestockPage() {
     }
   };
 
+  const renderTableContent = (data: Livestock[]) => (
+     <Card>
+          <CardHeader>
+            <CardTitle>Livestock</CardTitle>
+            <CardDescription>
+              Manage your livestock and view their details.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="hidden w-[100px] sm:table-cell">
+                    <span className="sr-only">Image</span>
+                  </TableHead>
+                  <TableHead>Animal ID</TableHead>
+                  <TableHead>Health Status</TableHead>
+                  <TableHead>Breed</TableHead>
+                  <TableHead className="hidden md:table-cell">Age</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.map((animal) => (
+                  <TableRow key={animal.id}>
+                    <TableCell className="hidden sm:table-cell">
+                      <Image
+                        alt="Animal image"
+                        className="aspect-square rounded-md object-cover"
+                        height="64"
+                        src={animal.photoUrl}
+                        width="64"
+                        data-ai-hint={animal.photoHint}
+                      />
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {animal.animalId}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={getBadgeVariant(animal.healthStatus)}>
+                        {animal.healthStatus}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{animal.breed}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {animal.age} years
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            aria-haspopup="true"
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem>Edit</DropdownMenuItem>
+                          <DropdownMenuItem>View Logs</DropdownMenuItem>
+                          <DropdownMenuItem className="text-destructive">
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+          <CardFooter>
+            <div className="text-xs text-muted-foreground">
+              Showing <strong>{data.length}</strong> of <strong>{livestockData.length}</strong> animals
+            </div>
+          </CardFooter>
+        </Card>
+  );
+
   return (
-    <Tabs defaultValue="all">
+    <Tabs defaultValue="All" onValueChange={(value) => setActiveTab(value as HealthStatus)}>
       <div className="flex items-center">
         <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="healthy">Healthy</TabsTrigger>
-          <TabsTrigger value="sick">Sick</TabsTrigger>
-          <TabsTrigger value="monitoring">Monitoring</TabsTrigger>
+          <TabsTrigger value="All">All</TabsTrigger>
+          <TabsTrigger value="Healthy">Healthy</TabsTrigger>
+          <TabsTrigger value="Sick">Sick</TabsTrigger>
+          <TabsTrigger value="Monitoring">Monitoring</TabsTrigger>
         </TabsList>
         <div className="ml-auto flex items-center gap-2">
           <DropdownMenu>
@@ -166,89 +265,9 @@ export default function LivestockPage() {
           </Sheet>
         </div>
       </div>
-      <TabsContent value="all">
-        <Card>
-          <CardHeader>
-            <CardTitle>Livestock</CardTitle>
-            <CardDescription>
-              Manage your livestock and view their details.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="hidden w-[100px] sm:table-cell">
-                    <span className="sr-only">Image</span>
-                  </TableHead>
-                  <TableHead>Animal ID</TableHead>
-                  <TableHead>Health Status</TableHead>
-                  <TableHead>Breed</TableHead>
-                  <TableHead className="hidden md:table-cell">Age</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {livestockData.map((animal) => (
-                  <TableRow key={animal.id}>
-                    <TableCell className="hidden sm:table-cell">
-                      <Image
-                        alt="Animal image"
-                        className="aspect-square rounded-md object-cover"
-                        height="64"
-                        src={animal.photoUrl}
-                        width="64"
-                        data-ai-hint={animal.photoHint}
-                      />
-                    </TableCell>
-                    <TableCell className="font-medium">
-                      {animal.animalId}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={getBadgeVariant(animal.healthStatus)}>
-                        {animal.healthStatus}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{animal.breed}</TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      {animal.age} years
-                    </TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            aria-haspopup="true"
-                            size="icon"
-                            variant="ghost"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
-                          <DropdownMenuItem>View Logs</DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-          <CardFooter>
-            <div className="text-xs text-muted-foreground">
-              Showing <strong>1-10</strong> of <strong>32</strong> animals
-            </div>
-          </CardFooter>
-        </Card>
-      </TabsContent>
+        <TabsContent value={activeTab}>
+            {renderTableContent(filteredLivestock)}
+        </TabsContent>
     </Tabs>
   );
 }
