@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "cow-1",
+      "description": "A healthy Holstein Friesian cow in a green pasture.",
+      "imageUrl": "https://images.unsplash.com/photo-1567513068697-fca8c2af4528?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxIb2xzdGVpbiUyMGNvd3xlbnwwfHx8fDE3NTg2OTg4NzB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Holstein cow"
+    },
+    {
+      "id": "cow-2",
+      "description": "A brown Jersey cow looking at the camera.",
+      "imageUrl": "https://images.unsplash.com/photo-1657576340821-400da1e013e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxKZXJzZXklMjBjb3d8ZW58MHx8fHwxNzU4Njk4ODcwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Jersey cow"
+    },
+    {
+      "id": "buffalo-1",
+      "description": "A Murrah buffalo standing in a field.",
+      "imageUrl": "https://images.unsplash.com/photo-1664858391927-c48906026f75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8TXVycmFoJTIwYnVmZmFsb3xlbnwwfHx8fDE3NTg2OTY3NDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Murrah buffalo"
+    },
+    {
+      "id": "cow-3",
+      "description": "A Gir cow with distinctive curved horns.",
+      "imageUrl": "https://images.unsplash.com/photo-1749557809394-7e3efc76b29c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxHaXIlMjBjb3d8ZW58MHx8fHwxNzU4Njk2NzQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Gir cow"
+    },
+    {
+      "id": "cow-4",
+      "description": "A Sahiwal cow, known for its heat tolerance.",
+      "imageUrl": "https://images.unsplash.com/photo-1728988839481-dcb36eaa07dd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxTYWhpd2FsJTIwY293fGVufDB8fHx8MTc1ODY5Njc0Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "Sahiwal cow"
+    }
+  ]
 }

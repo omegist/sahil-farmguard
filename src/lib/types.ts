@@ -1,0 +1,27 @@
+export type Livestock = {
+  id: string;
+  animalId: string;
+  breed: string;
+  age: number;
+  healthStatus: 'Healthy' | 'Sick' | 'Monitoring';
+  photoUrl: string;
+  photoHint: string;
+};
+
+export type AmuLog = {
+  id: string;
+  animalId: string;
+  drugName: string;
+  dosage: number;
+  date: string;
+  vetName: string;
+  purpose: string;
+};
+
+export type SmartAlert = {
+  id: string;
+  animalId: string;
+  message: string;
+  date: string;
+  severity: 'warning' | 'critical';
+};
