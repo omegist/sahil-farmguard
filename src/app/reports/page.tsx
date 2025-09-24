@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon, FileDown, Loader2, Wand2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Loader2, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -40,7 +40,9 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { generateComplianceReport } from '@/ai/flows/compliance-reporting';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { userData } from '@/lib/data';
+import { userData as initialUserData } from '@/lib/data';
+import type { User } from '@/lib/types';
+import { Textarea } from '@/components/ui/textarea';
 
 const reportSchema = z.object({
   farmId: z.string().min(1, { message: 'Please select a farm.' }),
@@ -58,7 +60,8 @@ type ReportFormValues = z.infer<typeof reportSchema>;
 export default function ReportsPage() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [reportResult, setReportResult] = useState<{ summary: string; report: string } | null>(null);
+  const [reportResult, setReportResult] = useState<{ summary: string; flowchart: string } | null>(null);
+  const [userData, setUserData] = useState<User>(initialUserData);
 
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -102,15 +105,6 @@ export default function ReportsPage() {
       setIsGenerating(false);
     }
   };
-  
-  const handleDownloadPdf = () => {
-    if (reportResult) {
-      const link = document.createElement("a");
-      link.href = "data:application/pdf;base64," + reportResult.report;
-      link.download = `compliance-report-${form.getValues('farmId')}-${format(new Date(), 'yyyy-MM-dd')}.pdf`;
-      link.click();
-    }
-  };
 
   return (
     <div className="grid gap-8">
@@ -120,7 +114,7 @@ export default function ReportsPage() {
             <CardHeader>
               <CardTitle>Compliance Reporting</CardTitle>
               <CardDescription>
-                Generate a PDF report summarizing AMU and MRL compliance for your farm.
+                Generate an AI summary and flowchart of AMU and MRL compliance for your farm.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-6">
@@ -215,29 +209,40 @@ export default function ReportsPage() {
       </Card>
       
       {reportResult && (
-        <Card>
-            <CardHeader>
-                <CardTitle>AI Compliance Summary</CardTitle>
-                <CardDescription>
-                    Here is the AI-generated summary of your farm's compliance for the selected period.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Alert className="bg-background">
-                    <Wand2 className="h-4 w-4" />
-                    <AlertTitle>Analysis Complete</AlertTitle>
-                    <AlertDescription className="prose prose-sm max-w-none text-foreground">
-                        {reportResult.summary}
-                    </AlertDescription>
-                </Alert>
-            </CardContent>
-            <CardFooter>
-                 <Button onClick={handleDownloadPdf}>
-                    <FileDown className="mr-2 h-4 w-4" />
-                    Download PDF
-                </Button>
-            </CardFooter>
-        </Card>
+        <div className="grid md:grid-cols-2 gap-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle>AI Compliance Summary</CardTitle>
+                    <CardDescription>
+                        AI-generated summary of your farm's compliance.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Alert className="bg-background">
+                        <Wand2 className="h-4 w-4" />
+                        <AlertTitle>Analysis Complete</AlertTitle>
+                        <AlertDescription className="prose prose-sm max-w-none text-foreground">
+                            {reportResult.summary}
+                        </AlertDescription>
+                    </Alert>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Compliance Flowchart</CardTitle>
+                    <CardDescription>
+                       Mermaid code for the generated flowchart.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                   <Textarea
+                        readOnly
+                        value={reportResult.flowchart}
+                        className="h-64 font-mono text-xs bg-muted"
+                    />
+                </CardContent>
+            </Card>
+        </div>
       )}
     </div>
   );

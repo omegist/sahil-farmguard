@@ -11,10 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { jsPDF } from 'jspdf';
-import "jspdf-autotable";
-import { amuLogsData } from '@/lib/data';
-import { format, parseISO } from 'date-fns';
 
 const ComplianceReportInputSchema = z.object({
   farmId: z.string().describe('The ID of the farm to generate the report for.'),
@@ -24,8 +20,12 @@ const ComplianceReportInputSchema = z.object({
 export type ComplianceReportInput = z.infer<typeof ComplianceReportInputSchema>;
 
 const ComplianceReportOutputSchema = z.object({
-  report: z.string().describe('The generated PDF report as a base64 encoded string.'),
   summary: z.string().describe('A summary of the compliance report, including any potential issues.'),
+  flowchart: z
+    .string()
+    .describe(
+      'A Mermaid syntax flowchart visualizing the compliance data. Start with "graph TD;"'
+    ),
 });
 export type ComplianceReportOutput = z.infer<typeof ComplianceReportOutputSchema>;
 
@@ -36,14 +36,26 @@ export async function generateComplianceReport(input: ComplianceReportInput): Pr
 const complianceReportPrompt = ai.definePrompt({
   name: 'complianceReportPrompt',
   input: {schema: ComplianceReportInputSchema},
-  output: {schema: z.object({ summary: ComplianceReportOutputSchema.shape.summary })},
-  prompt: `You are an AI assistant specialized in generating compliance reports for farms, specifically focusing on antimicrobial usage (AMU) and maximum residue limits (MRL).  Given the farm ID, start date, and end date, your task is to create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected.
+  output: {schema: ComplianceReportOutputSchema},
+  prompt: `You are an AI assistant specialized in generating compliance reports for farms, specifically focusing on antimicrobial usage (AMU) and maximum residue limits (MRL). Given the farm ID, start date, and end date, your task is to:
+1. Create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected.
+2. Generate a flowchart using Mermaid syntax that visualizes the compliance data and findings. The chart should start with the Farm ID, branch into AMU and MRL checks, show key data points, and end with a compliance status.
 
 Farm ID: {{{farmId}}}
 Date Range Start: {{{dateRangeStart}}}
 Date Range End: {{{dateRangeEnd}}}
 
-Summary should mention overall compliance, any anomalies, and suggestions for improvements.
+Example Mermaid flowchart structure:
+graph TD
+    A[Farm: FARM-001] --> B{Compliance Check};
+    B --> C[AMU Analysis];
+    C --> D[Total Dosage: 40ml];
+    C --> E[High-Risk Alerts: 2];
+    B --> F[MRL Status];
+    F --> G[No Violations];
+    B --> H((Compliance: OK));
+
+Start the Mermaid code with "graph TD;".
 `,
 });
 
@@ -57,56 +69,9 @@ const complianceReportFlow = ai.defineFlow(
     
     const {output} = await complianceReportPrompt(input);
     
-    // PDF Generation
-    const doc = new jsPDF();
-    let currentY = 22;
-
-    doc.setFontSize(18);
-    doc.text('Compliance Report', 14, currentY);
-    currentY += 8;
-    doc.setFontSize(11);
-    doc.text(`Farm ID: ${input.farmId}`, 14, currentY);
-    currentY += 6;
-    doc.text(`Date Range: ${input.dateRangeStart} to ${input.dateRangeEnd}`, 14, currentY);
-    currentY += 14;
-
-    doc.setFontSize(14);
-    doc.text('AI Summary', 14, currentY);
-    currentY += 6;
-    doc.setFontSize(11);
-    const splitSummary = doc.splitTextToSize(output!.summary, 180);
-    doc.text(splitSummary, 14, currentY);
-    currentY += (splitSummary.length * 5) + 10;
-    
-    doc.setFontSize(14);
-    doc.text('AMU Log Data', 14, currentY);
-    
-    const reportLogs = amuLogsData.filter(log => {
-        const logDate = new Date(log.date);
-        return logDate >= new Date(input.dateRangeStart) && logDate <= new Date(input.dateRangeEnd);
-    });
-
-    (doc as any).autoTable({
-        startY: currentY + 6,
-        head: [['Date', 'Animal ID', 'Drug', 'Dosage (ml)', 'Vet', 'Purpose']],
-        body: reportLogs.map(log => [
-            format(parseISO(log.date), 'yyyy-MM-dd'),
-            log.animalId,
-            log.drugName,
-            log.dosage,
-            log.vetName,
-            log.purpose
-        ]),
-        didDrawPage: (data: any) => {
-          currentY = data.cursor.y;
-        }
-    });
-
-    const pdfBase64 = doc.output('datauristring').split(',')[1];
-    
     return {
-      report: pdfBase64,
       summary: output!.summary,
+      flowchart: output!.flowchart,
     };
   }
 );
