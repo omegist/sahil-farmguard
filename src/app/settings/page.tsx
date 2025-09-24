@@ -178,12 +178,12 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Checkbox id="push-notifications" defaultChecked={userData.notifications.push} disabled/>
+            <Checkbox id="push-notifications" defaultChecked={userData.notifications.push} />
             <label
               htmlFor="push-notifications"
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
             >
-              Push Notifications (coming soon)
+              Push Notifications
             </label>
           </div>
         </CardContent>
