@@ -80,15 +80,14 @@ const complianceReportFlow = ai.defineFlow(
     
     doc.setFontSize(14);
     doc.text('AMU Log Data', 14, currentY);
-    currentY += 6;
-
+    
     const reportLogs = amuLogsData.filter(log => {
         const logDate = new Date(log.date);
         return logDate >= new Date(input.dateRangeStart) && logDate <= new Date(input.dateRangeEnd);
     });
 
     (doc as any).autoTable({
-        startY: currentY,
+        startY: currentY + 6,
         head: [['Date', 'Animal ID', 'Drug', 'Dosage (ml)', 'Vet', 'Purpose']],
         body: reportLogs.map(log => [
             format(parseISO(log.date), 'yyyy-MM-dd'),
@@ -98,6 +97,9 @@ const complianceReportFlow = ai.defineFlow(
             log.vetName,
             log.purpose
         ]),
+        didDrawPage: (data: any) => {
+          currentY = data.cursor.y;
+        }
     });
 
     const pdfBase64 = doc.output('datauristring').split(',')[1];
