@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon, Loader2, Wand2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Download, Loader2, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -60,7 +60,7 @@ type ReportFormValues = z.infer<typeof reportSchema>;
 export default function ReportsPage() {
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [reportResult, setReportResult] = useState<{ summary: string; flowchart: string } | null>(null);
+  const [reportResult, setReportResult] = useState<{ summary: string; pdfData: string } | null>(null);
   const [userData, setUserData] = useState<User>(initialUserData);
 
   const form = useForm<ReportFormValues>({
@@ -103,6 +103,15 @@ export default function ReportsPage() {
       });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleDownload = () => {
+    if (reportResult) {
+      const link = document.createElement('a');
+      link.href = reportResult.pdfData;
+      link.download = `compliance-report-${form.getValues('farmId')}-${format(new Date(), 'yyyy-MM-dd')}.pdf`;
+      link.click();
     }
   };
 
@@ -209,40 +218,29 @@ export default function ReportsPage() {
       </Card>
       
       {reportResult && (
-        <div className="grid md:grid-cols-2 gap-8">
-            <Card>
-                <CardHeader>
+         <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
                     <CardTitle>AI Compliance Summary</CardTitle>
                     <CardDescription>
                         AI-generated summary of your farm's compliance.
                     </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Alert className="bg-background">
-                        <Wand2 className="h-4 w-4" />
-                        <AlertTitle>Analysis Complete</AlertTitle>
-                        <AlertDescription className="prose prose-sm max-w-none text-foreground">
-                            {reportResult.summary}
-                        </AlertDescription>
-                    </Alert>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Compliance Flowchart</CardTitle>
-                    <CardDescription>
-                       Mermaid code for the generated flowchart.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                   <Textarea
-                        readOnly
-                        value={reportResult.flowchart}
-                        className="h-64 font-mono text-xs bg-muted"
-                    />
-                </CardContent>
-            </Card>
-        </div>
+                </div>
+                <Button onClick={handleDownload} variant="outline">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download PDF
+                </Button>
+            </CardHeader>
+            <CardContent>
+                <Alert className="bg-background">
+                    <Wand2 className="h-4 w-4" />
+                    <AlertTitle>Analysis Complete</AlertTitle>
+                    <AlertDescription className="prose prose-sm max-w-none text-foreground">
+                        {reportResult.summary}
+                    </AlertDescription>
+                </Alert>
+            </CardContent>
+        </Card>
       )}
     </div>
   );

@@ -11,6 +11,10 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { amuLogsData } from '@/lib/data';
+import { format, parseISO } from 'date-fns';
 
 const ComplianceReportInputSchema = z.object({
   farmId: z.string().describe('The ID of the farm to generate the report for.'),
@@ -21,10 +25,10 @@ export type ComplianceReportInput = z.infer<typeof ComplianceReportInputSchema>;
 
 const ComplianceReportOutputSchema = z.object({
   summary: z.string().describe('A summary of the compliance report, including any potential issues.'),
-  flowchart: z
+  pdfData: z
     .string()
     .describe(
-      'A Mermaid syntax flowchart visualizing the compliance data. Start with "graph TD;"'
+      'A base64 encoded string of the generated PDF report.'
     ),
 });
 export type ComplianceReportOutput = z.infer<typeof ComplianceReportOutputSchema>;
@@ -36,26 +40,15 @@ export async function generateComplianceReport(input: ComplianceReportInput): Pr
 const complianceReportPrompt = ai.definePrompt({
   name: 'complianceReportPrompt',
   input: {schema: ComplianceReportInputSchema},
-  output: {schema: ComplianceReportOutputSchema},
+  output: {schema: z.object({
+    summary: z.string().describe('A summary of the compliance report, including any potential issues.'),
+  })},
   prompt: `You are an AI assistant specialized in generating compliance reports for farms, specifically focusing on antimicrobial usage (AMU) and maximum residue limits (MRL). Given the farm ID, start date, and end date, your task is to:
-1. Create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected.
-2. Generate a flowchart using Mermaid syntax that visualizes the compliance data and findings. The chart should start with the Farm ID, branch into AMU and MRL checks, show key data points, and end with a compliance status.
+Create an AI-written summary of the report, highlighting key AMU/MRL compliance findings and any potential issues detected.
 
 Farm ID: {{{farmId}}}
 Date Range Start: {{{dateRangeStart}}}
 Date Range End: {{{dateRangeEnd}}}
-
-Example Mermaid flowchart structure:
-graph TD
-    A[Farm: FARM-001] --> B{Compliance Check};
-    B --> C[AMU Analysis];
-    C --> D[Total Dosage: 40ml];
-    C --> E[High-Risk Alerts: 2];
-    B --> F[MRL Status];
-    F --> G[No Violations];
-    B --> H((Compliance: OK));
-
-Start the Mermaid code with "graph TD;".
 `,
 });
 
@@ -68,10 +61,63 @@ const complianceReportFlow = ai.defineFlow(
   async input => {
     
     const {output} = await complianceReportPrompt(input);
+
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text('Compliance Report', 14, 22);
+    doc.setFontSize(11);
+    doc.text(`Farm ID: ${input.farmId}`, 14, 30);
+    doc.text(`Date Range: ${input.dateRangeStart} to ${input.dateRangeEnd}`, 14, 36);
+
+    doc.setFontSize(14);
+    doc.text('AI Compliance Summary', 14, 50);
+    const splitSummary = doc.splitTextToSize(output!.summary, 180);
+    doc.setFontSize(11);
+    doc.text(splitSummary, 14, 58);
+
+    const summaryHeight = (splitSummary.length * 5) + 10;
+    let finalY = 58 + summaryHeight;
+
+    const filteredLogs = amuLogsData.filter(log => {
+        const logDate = new Date(log.date);
+        const startDate = new Date(input.dateRangeStart);
+        const endDate = new Date(input.dateRangeEnd);
+        return logDate >= startDate && logDate <= endDate;
+    });
+
+    if (filteredLogs.length > 0) {
+        doc.setFontSize(14);
+        doc.text('AMU Log Details', 14, finalY);
+        finalY += 8;
+
+        const tableColumn = ["Animal ID", "Drug", "Dosage (ml)", "Date", "Purpose"];
+        const tableRows: (string | number)[][] = [];
+
+        filteredLogs.forEach(log => {
+            const logData = [
+                log.animalId,
+                log.drugName,
+                log.dosage,
+                format(parseISO(log.date), 'yyyy-MM-dd'),
+                log.purpose
+            ];
+            tableRows.push(logData);
+        });
+
+        autoTable(doc, {
+            head: [tableColumn],
+            body: tableRows,
+            startY: finalY,
+        });
+    }
+
+
+    const pdfData = doc.output('datauristring');
     
     return {
       summary: output!.summary,
-      flowchart: output!.flowchart,
+      pdfData: pdfData,
     };
   }
 );
