@@ -152,7 +152,7 @@ export default function DashboardPage() {
                     <AlertDescription>
                      {alert.message}
                      <div className="text-xs text-muted-foreground mt-1">
-                        {format(parseISO(alert.date), "PPP p")}
+                        {format(parseISO(alert.date), "PPP")}
                      </div>
                     </AlertDescription>
                   </Alert>
