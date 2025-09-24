@@ -59,23 +59,28 @@ const complianceReportFlow = ai.defineFlow(
     
     // PDF Generation
     const doc = new jsPDF();
+    let currentY = 22;
 
     doc.setFontSize(18);
-    doc.text('Compliance Report', 14, 22);
+    doc.text('Compliance Report', 14, currentY);
+    currentY += 8;
     doc.setFontSize(11);
-    doc.text(`Farm ID: ${input.farmId}`, 14, 30);
-    doc.text(`Date Range: ${input.dateRangeStart} to ${input.dateRangeEnd}`, 14, 36);
+    doc.text(`Farm ID: ${input.farmId}`, 14, currentY);
+    currentY += 6;
+    doc.text(`Date Range: ${input.dateRangeStart} to ${input.dateRangeEnd}`, 14, currentY);
+    currentY += 14;
 
     doc.setFontSize(14);
-    doc.text('AI Summary', 14, 50);
-    const splitSummary = doc.splitTextToSize(output!.summary, 180);
+    doc.text('AI Summary', 14, currentY);
+    currentY += 6;
     doc.setFontSize(11);
-    doc.text(splitSummary, 14, 56);
-    
-    const tableStartY = doc.previousAutoTable.finalY + 10 || 80;
+    const splitSummary = doc.splitTextToSize(output!.summary, 180);
+    doc.text(splitSummary, 14, currentY);
+    currentY += (splitSummary.length * 5) + 10;
     
     doc.setFontSize(14);
-    doc.text('AMU Log Data', 14, tableStartY);
+    doc.text('AMU Log Data', 14, currentY);
+    currentY += 6;
 
     const reportLogs = amuLogsData.filter(log => {
         const logDate = new Date(log.date);
@@ -83,7 +88,7 @@ const complianceReportFlow = ai.defineFlow(
     });
 
     (doc as any).autoTable({
-        startY: tableStartY + 6,
+        startY: currentY,
         head: [['Date', 'Animal ID', 'Drug', 'Dosage (ml)', 'Vet', 'Purpose']],
         body: reportLogs.map(log => [
             format(parseISO(log.date), 'yyyy-MM-dd'),
