@@ -40,6 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { generateComplianceReport } from '@/ai/flows/compliance-reporting';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { userData } from '@/lib/data';
 
 const reportSchema = z.object({
   farmId: z.string().min(1, { message: 'Please select a farm.' }),
@@ -62,7 +63,7 @@ export default function ReportsPage() {
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      farmId: 'FARM-001',
+      farmId: userData.farms[0]?.id || '',
       dateRange: {
         from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
         to: new Date(),
@@ -140,9 +141,11 @@ export default function ReportsPage() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="FARM-001">
-                            Main Farm (FARM-001)
-                          </SelectItem>
+                          {userData.farms.map((farm) => (
+                            <SelectItem key={farm.id} value={farm.id}>
+                              {farm.name} ({farm.id})
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />

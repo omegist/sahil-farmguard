@@ -13,6 +13,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { userData } from '@/lib/data';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function SettingsPage() {
     const { toast } = useToast();
@@ -44,15 +51,20 @@ export default function SettingsPage() {
               <Input id="email" type="email" defaultValue={userData.email} />
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="farm-name">Farm Name</Label>
-              <Input id="farm-name" defaultValue={userData.farmName} />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="farm-id">Farm ID</Label>
-              <Input id="farm-id" defaultValue={userData.farmId} disabled />
-            </div>
+          <div className="grid gap-2">
+              <Label htmlFor="farm-select">Your Farms</Label>
+               <Select defaultValue={userData.farms[0]?.id}>
+                <SelectTrigger id="farm-select">
+                  <SelectValue placeholder="Select a farm" />
+                </SelectTrigger>
+                <SelectContent>
+                  {userData.farms.map((farm) => (
+                    <SelectItem key={farm.id} value={farm.id}>
+                      {farm.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
           </div>
         </CardContent>
         <CardFooter className="border-t px-6 py-4">

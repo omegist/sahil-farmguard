@@ -116,8 +116,10 @@ export const userData: User = {
     id: 'user-1',
     name: 'Ravi Kumar',
     email: 'ravi.kumar@example.com',
-    farmId: 'FARM-001',
-    farmName: 'Kumar Dairy Farm',
+    farms: [
+        { id: 'FARM-001', name: 'Kumar Dairy Farm' },
+        { id: 'FARM-002', name: 'Green Valley Organics' }
+    ],
     notifications: {
         email: true,
         push: false,

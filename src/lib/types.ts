@@ -26,12 +26,16 @@ export type SmartAlert = {
   severity: 'warning' | 'critical';
 };
 
+export type Farm = {
+  id: string;
+  name: string;
+};
+
 export type User = {
     id: string;
     name: string;
     email: string;
-    farmId: string;
-    farmName: string;
+    farms: Farm[];
     notifications: {
         email: boolean;
         push: boolean;
